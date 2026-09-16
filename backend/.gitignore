@@ -1,0 +1,5 @@
+node_modules/
+dist/
+mood.db
+mood.db-shm
+mood.db-wal
