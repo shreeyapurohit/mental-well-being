@@ -3,214 +3,215 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="MindTrack — a daily mental well-being journal supporting SDG 3: Good Health and Well-being."
-    />
-    <title>MindTrack | SDG 3 Mental Well-being Journal</title>
+    <meta name="theme-color" content="#0f766e" />
+    <title>MindTrack</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="login.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to main content</a>
-
-    <header class="site-header">
-      <div class="header-inner">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">🌿</span>
-          <div>
-            <p class="eyebrow">United Nations SDG 3</p>
-            <h1>MindTrack | SDG 3 Mental Well-being Journal</h1>
-          </div>
-        </div>
-        <button
-          type="button"
-          class="theme-toggle"
-          id="themeToggle"
-          aria-label="Switch to dark mode"
-          aria-pressed="false"
-        >
-          <span class="theme-icon" aria-hidden="true">🌙</span>
-          <span class="theme-label">Dark mode</span>
+    <header class="auth-nav">
+      <a class="nav-brand" href="index.html" aria-label="MindTrack home">
+        <span aria-hidden="true">🌿</span>
+        <strong>MindTrack</strong>
+      </a>
+      <nav class="nav-actions" aria-label="Account">
+        <button class="nav-login is-current" id="navLogin" type="button">Log in</button>
+        <button class="nav-join" id="navJoin" type="button">Sign up <span aria-hidden="true">↗</span></button>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch theme">
+          <span id="themeIcon" aria-hidden="true">☀️</span>
+          <span class="theme-toggle-label">Light</span>
         </button>
-      </div>
+      </nav>
     </header>
 
-    <main id="main">
-      <section class="hero" aria-labelledby="hero-heading">
-        <p class="badge">Good Health &amp; Well-being</p>
-        <h2 id="hero-heading">Track your inner weather. Tend to it with care.</h2>
-        <p class="lede">
-          Log how you feel, then let the API return a tailored affirmation and
-          coping exercise. Entries are saved in SQLite — a private, kind check-in
-          for daily self-care.
-        </p>
-      </section>
+    <main class="auth-layout">
+      <aside class="brand-panel" aria-label="About MindTrack">
+        <div class="brand-content">
+          <span class="brand-kicker">Mental well-being, one moment at a time</span>
+          <h1>Make space for how you feel.</h1>
+          <p>
+            Your private daily check-in for moods, energy, and small moments of
+            reflection.
+          </p>
 
-      <section class="panel" aria-labelledby="entry-heading">
-        <h2 id="entry-heading">Today’s check-in</h2>
-        <p class="section-copy">
-          Choose a mood, name your energy, and write as little or as much as you
-          need. There is no wrong entry.
-        </p>
-
-        <form id="moodForm" novalidate>
-          <div class="field">
-            <label for="entryDateTime">Date &amp; time</label>
-            <input
-              type="datetime-local"
-              id="entryDateTime"
-              name="entryDateTime"
-              required
-              aria-describedby="datetime-hint"
-            />
-            <p id="datetime-hint" class="hint">Pre-filled with now. Adjust if you are logging a past moment.</p>
-          </div>
-
-          <fieldset class="mood-fieldset">
-            <legend>How are you feeling?</legend>
-            <p class="hint" id="mood-hint">Select one mood card. Use arrow keys to move between options.</p>
-            <div
-              class="mood-grid"
-              role="radiogroup"
-              aria-labelledby="mood-legend-proxy"
-              aria-describedby="mood-hint"
-            >
-              <span id="mood-legend-proxy" class="visually-hidden">Mood</span>
-              <button type="button" class="mood-card" role="radio" aria-checked="false" data-mood="happy">
-                <span class="mood-emoji" aria-hidden="true">😄</span>
-                <span class="mood-name">Happy</span>
-              </button>
-              <button type="button" class="mood-card" role="radio" aria-checked="false" data-mood="calm">
-                <span class="mood-emoji" aria-hidden="true">😌</span>
-                <span class="mood-name">Calm</span>
-              </button>
-              <button type="button" class="mood-card" role="radio" aria-checked="false" data-mood="okay">
-                <span class="mood-emoji" aria-hidden="true">🙂</span>
-                <span class="mood-name">Okay</span>
-              </button>
-              <button type="button" class="mood-card" role="radio" aria-checked="false" data-mood="tired">
-                <span class="mood-emoji" aria-hidden="true">😴</span>
-                <span class="mood-name">Tired</span>
-              </button>
-              <button type="button" class="mood-card" role="radio" aria-checked="false" data-mood="sad">
-                <span class="mood-emoji" aria-hidden="true">😔</span>
-                <span class="mood-name">Sad</span>
-              </button>
-              <button type="button" class="mood-card" role="radio" aria-checked="false" data-mood="anxious">
-                <span class="mood-emoji" aria-hidden="true">😟</span>
-                <span class="mood-name">Anxious</span>
-              </button>
-              <button type="button" class="mood-card" role="radio" aria-checked="false" data-mood="angry">
-                <span class="mood-emoji" aria-hidden="true">😤</span>
-                <span class="mood-name">Frustrated</span>
-              </button>
-              <button type="button" class="mood-card" role="radio" aria-checked="false" data-mood="overwhelmed">
-                <span class="mood-emoji" aria-hidden="true">😵</span>
-                <span class="mood-name">Overwhelmed</span>
-              </button>
+          <div class="feature-list" aria-label="MindTrack features">
+            <div class="feature">
+              <span aria-hidden="true">✓</span>
+              <p><strong>Daily reflections</strong><small>Notice patterns with gentle prompts</small></p>
             </div>
-          </fieldset>
-
-          <div class="field">
-            <label for="energyLevel">
-              Energy level
-              <span class="energy-live" id="energyLabel">Moderate</span>
-            </label>
-            <input
-              type="range"
-              id="energyLevel"
-              name="energyLevel"
-              min="1"
-              max="5"
-              step="1"
-              value="3"
-              aria-valuemin="1"
-              aria-valuemax="5"
-              aria-valuenow="3"
-              aria-valuetext="Moderate"
-            />
-            <div class="range-ticks" aria-hidden="true">
-              <span>Very Low</span>
-              <span>Low</span>
-              <span>Moderate</span>
-              <span>Good</span>
-              <span>High</span>
+            <div class="feature">
+              <span aria-hidden="true">✓</span>
+              <p><strong>Personal insights</strong><small>Receive affirmations and coping tools</small></p>
             </div>
           </div>
-
-          <div class="field">
-            <label for="journalNote">Journal note <span class="optional">(optional)</span></label>
-            <textarea
-              id="journalNote"
-              name="journalNote"
-              rows="5"
-              maxlength="800"
-              placeholder="What's on your mind today?"
-            ></textarea>
-          </div>
-
-          <p class="form-error" id="formError" role="alert" hidden></p>
-
-          <button type="submit" class="submit-btn" id="submitBtn">
-            <span class="submit-text">Save &amp; Receive Insight</span>
-            <span class="submit-spark" aria-hidden="true">✦</span>
-          </button>
-        </form>
-      </section>
-
-      <section class="insight-wrap" id="insightSection" aria-live="polite" hidden>
-        <article class="insight-card" id="insightCard">
-          <p class="insight-kicker">Daily Insight</p>
-          <h2 id="insightTitle">Your well-being moment</h2>
-          <p class="insight-mood" id="insightMood"></p>
-          <blockquote class="affirmation" id="insightAffirmation"></blockquote>
-          <div class="technique">
-            <h3>Try this now</h3>
-            <p id="insightTechnique"></p>
-          </div>
-        </article>
-      </section>
-
-      <section class="panel history-panel" aria-labelledby="history-heading">
-        <div class="history-head">
-          <div>
-            <h2 id="history-heading">Journal history</h2>
-            <p class="section-copy">Newest first. Loaded from GET /api/entries.</p>
-          </div>
-          <label class="filter-label" for="moodFilter">
-            Filter by mood
-            <select id="moodFilter" aria-label="Filter journal history by mood">
-              <option value="all">All moods</option>
-              <option value="happy">😄 Happy</option>
-              <option value="calm">😌 Calm</option>
-              <option value="okay">🙂 Okay</option>
-              <option value="tired">😴 Tired</option>
-              <option value="sad">😔 Sad</option>
-              <option value="anxious">😟 Anxious</option>
-              <option value="angry">😤 Frustrated</option>
-              <option value="overwhelmed">😵 Overwhelmed</option>
-            </select>
-          </label>
         </div>
-        <div id="historyList" class="history-list"></div>
+
+        <p class="brand-foot">A gentle space for your daily well-being.</p>
+      </aside>
+
+      <section class="form-panel" aria-labelledby="login-heading">
+        <div class="auth-card">
+          <header class="form-header">
+            <p class="eyebrow">Welcome back</p>
+            <h2 id="login-heading">Log in to continue</h2>
+            <p id="formDescription">Take a moment to reconnect with yourself.</p>
+          </header>
+
+          <form id="loginForm" novalidate>
+            <div class="field" id="nameField" hidden>
+              <label for="fullName">Your name</label>
+              <div class="input-shell">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21a8 8 0 0116 0" />
+                </svg>
+                <input
+                  id="fullName"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="How should we address you?"
+                  aria-describedby="nameError"
+                />
+              </div>
+              <p class="field-error" id="nameError" role="alert"></p>
+            </div>
+
+            <div class="field" id="emailField">
+              <label for="email">Email address</label>
+              <div class="input-shell">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M4 6h16v12H4zM4 7l8 6 8-6" />
+                </svg>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  aria-describedby="emailError"
+                />
+              </div>
+              <p class="field-error" id="emailError" role="alert"></p>
+            </div>
+
+            <div class="field" id="passwordField">
+              <label for="password">Password</label>
+              <div class="input-shell">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <rect x="5" y="10" width="14" height="10" rx="2" />
+                  <path d="M8 10V7a4 4 0 018 0v3" />
+                </svg>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="Enter your password"
+                  aria-describedby="passwordError"
+                />
+                <button
+                  class="password-toggle"
+                  id="passwordToggle"
+                  type="button"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <svg class="eye-open" aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5z" />
+                    <circle cx="12" cy="12" r="2.5" />
+                  </svg>
+                </button>
+              </div>
+              <p class="field-error" id="passwordError" role="alert"></p>
+            </div>
+
+            <div class="field" id="confirmPasswordField" hidden>
+              <label for="confirmPassword">Confirm password</label>
+              <div class="input-shell">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <rect x="5" y="10" width="14" height="10" rx="2" />
+                  <path d="M8 10V7a4 4 0 018 0v3" />
+                </svg>
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type="password"
+                  autocomplete="new-password"
+                  placeholder="Enter your password again"
+                  aria-describedby="confirmPasswordError"
+                />
+              </div>
+              <p class="field-error" id="confirmPasswordError" role="alert"></p>
+            </div>
+
+            <div class="form-options" id="formOptions">
+              <label class="remember">
+                <input id="rememberMe" type="checkbox" />
+                <span>Remember me</span>
+              </label>
+              <button class="text-button" id="forgotPassword" type="button">Forgot password?</button>
+            </div>
+
+            <button class="submit-button" id="submitButton" type="submit">
+              <span class="button-label">Sign in</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <div class="divider"><span id="socialDivider">Or continue with</span></div>
+
+          <div class="social-logins">
+            <button type="button" class="social-button" data-provider="Google">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.4a4.6 4.6 0 01-2 3v2.5h3.3c1.9-1.8 2.9-4.4 2.9-7.4z"/>
+                <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.4l-3.3-2.5c-.9.6-2.1 1-3.4 1a6 6 0 01-5.6-4.1H3v2.6A10 10 0 0012 22z"/>
+                <path fill="#FBBC05" d="M6.4 14a6 6 0 010-4l-3.4-2.6A10 10 0 003 12c0 1.6.4 3.2 1.1 4.6z"/>
+                <path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.8A10 10 0 003 7l3.4 3A6 6 0 0112 5.9z"/>
+              </svg>
+              Google
+            </button>
+            <button type="button" class="social-button" data-provider="GitHub">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-3 .7-3.7-1.3-3.7-1.3-.5-1.2-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.7 2.6 1.2 3.2.9.1-.7.4-1.2.7-1.5-2.4-.3-4.9-1.2-4.9-5.3 0-1.2.4-2.1 1.1-2.9-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 3 1.1a10.4 10.4 0 015.4 0c2.1-1.4 3-1.1 3-1.1.6 1.5.2 2.6.1 2.9.7.8 1.1 1.7 1.1 2.9 0 4.1-2.5 5-4.9 5.3.4.3.8 1 .8 2V21c0 .3.2.6.7.5A10 10 0 0012 2z"/>
+              </svg>
+              GitHub
+            </button>
+          </div>
+
+          <p class="signup-copy" id="signupCopy">
+            New to MindTrack? <button class="text-button" id="modeSwitch" type="button">Join now</button>
+          </p>
+        </div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <p>
-        MindTrack supports <strong>SDG 3: Good Health and Well-being</strong> by
-        making daily mental health tracking feel approachable, kind, and
-        actionable. This is a self-care companion, not a clinical diagnosis tool.
-      </p>
-    </footer>
+    <dialog id="resetDialog" class="reset-dialog" aria-labelledby="reset-title">
+      <form method="dialog" id="resetForm" novalidate>
+        <button class="dialog-close" type="button" id="closeReset" aria-label="Close password reset">×</button>
+        <p class="eyebrow">Account recovery</p>
+        <h2 id="reset-title">Reset your password</h2>
+        <p class="dialog-copy">Enter your email and we’ll send a reset link.</p>
+        <div class="field" id="resetEmailField">
+          <label for="resetEmail">Email address</label>
+          <div class="input-shell">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M4 6h16v12H4zM4 7l8 6 8-6" />
+            </svg>
+            <input id="resetEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+          </div>
+          <p class="field-error" id="resetEmailError" role="alert"></p>
+        </div>
+        <button class="submit-button" id="resetSubmit" type="submit">Send reset link</button>
+      </form>
+    </dialog>
 
-    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
-    <script src="app.js"></script>
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+    <script src="login.js"></script>
   </body>
 </html>

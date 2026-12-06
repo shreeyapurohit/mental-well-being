@@ -10,6 +10,13 @@ const PORT = process.env.PORT ? Number(process.env.PORT) : 4000;
 app.use(cors());
 app.use(express.json());
 
+// Make the sign-in page the first page visitors see.
+app.get("/", (_req: Request, res: Response) => {
+  res.sendFile(
+    path.join(__dirname, "..", "..", "src", "main", "resources", "static", "index.html")
+  );
+});
+
 // Serve the frontend as static files so the whole app runs from one server.
 app.use(express.static(path.join(__dirname, "..", "..", "src", "main", "resources", "static")));
 

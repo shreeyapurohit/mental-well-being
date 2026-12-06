@@ -1,12 +1,18 @@
 (() => {
   "use strict";
 
+  if (sessionStorage.getItem("mindtrack-demo-session") !== "active") {
+    window.location.replace("index.html");
+    return;
+  }
+
   const API = {
-    log: "/api/entries",
-    entries: "/api/entries",
-    entry: (id) => `/api/entries/${encodeURIComponent(id)}`,
+    log: "api/entries",
+    entries: "api/entries",
+    entry: (id) => `api/entries/${encodeURIComponent(id)}`,
   };
   const THEME_KEY = "mindtrack-theme";
+  const LOCAL_ENTRIES_KEY = "mindtrack-journal-entries";
 
   const ENERGY_LABELS = {
     1: "Very Low",
@@ -44,10 +50,76 @@
   const historyList = document.getElementById("historyList");
   const moodFilter = document.getElementById("moodFilter");
   const themeToggle = document.getElementById("themeToggle");
+  const signOutButton = document.getElementById("signOutButton");
   const toastRegion = document.getElementById("toastRegion");
 
   let selectedMood = null;
   let cachedEntries = [];
+  let apiAvailable = window.location.hostname.endsWith(".github.io") ? false : null;
+
+  const signedInEmail = sessionStorage.getItem("mindtrack-demo-email");
+  document.getElementById("accountLabel").textContent = signedInEmail
+    ? `Signed in · ${signedInEmail}`
+    : "Signed in";
+  signOutButton.addEventListener("click", () => {
+    sessionStorage.removeItem("mindtrack-demo-session");
+    sessionStorage.removeItem("mindtrack-demo-email");
+    window.location.replace("index.html");
+  });
+
+  const localInsights = {
+    happy: ["Your joy is worth celebrating.", "Let this good moment remind you how far you have come."],
+    calm: ["You do not need to rush this feeling.", "You deserve moments of peace and rest."],
+    okay: ["Showing up for yourself is enough for today.", "Steady steps count, even when they feel small."],
+    tired: ["Rest is something you need, not something you have to earn.", "It is okay to slow down and take care of yourself."],
+    sad: ["You do not have to figure everything out today.", "One small, kind step is enough for now."],
+    anxious: ["Take this one breath and one moment at a time.", "You have made it through difficult moments before."],
+    angry: ["Your feelings are valid; give yourself a moment before responding.", "You can protect your peace one choice at a time."],
+    overwhelmed: ["You do not have to do everything at once.", "Choose one small next step and let the rest wait."],
+  };
+
+  const localExercises = {
+    happy: { title: "Keep the moment", text: "Write down one thing that made today feel good." },
+    calm: { title: "A calming breath", text: "Breathe in slowly, then breathe out a little longer. Repeat a few times." },
+    okay: { title: "A tiny check-in", text: "Ask yourself what would help you feel cared for in this moment." },
+    tired: { title: "A gentle pause", text: "Relax your shoulders and take a few slow breaths before your next task." },
+    sad: { title: "Name the feeling", text: "Give yourself a quiet moment to put a few words to what you are feeling." },
+    anxious: { title: "Ground in the present", text: "Notice five things you can see, then take one slow breath." },
+    angry: { title: "Make space", text: "Pause, step away if you can, and let your breathing settle before deciding what to do." },
+    overwhelmed: { title: "One thing at a time", text: "Write down what is on your mind, then choose just one small next step." },
+  };
+
+  function readLocalEntries() {
+    const stored = localStorage.getItem(LOCAL_ENTRIES_KEY);
+    if (!stored) return [];
+    const entries = JSON.parse(stored);
+    if (!Array.isArray(entries)) {
+      throw new Error("Saved journal data is invalid.");
+    }
+    return entries;
+  }
+
+  function saveLocalEntry(mood, note) {
+    const entry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      mood,
+      note: note || null,
+      created_at: Date.now(),
+    };
+    const entries = [entry, ...readLocalEntries()];
+    localStorage.setItem(LOCAL_ENTRIES_KEY, JSON.stringify(entries));
+    const affirmations = localInsights[mood];
+    return {
+      entry,
+      affirmation: affirmations[Math.floor(Math.random() * affirmations.length)],
+      exercise: localExercises[mood],
+    };
+  }
+
+  function showLocalStorageHint() {
+    const hint = document.getElementById("storageHint");
+    hint.hidden = false;
+  }
 
   function pad(n) {
     return String(n).padStart(2, "0");
@@ -201,15 +273,38 @@
   }
 
   async function loadHistory() {
+    if (apiAvailable === false) {
+      cachedEntries = readLocalEntries();
+      paintHistory();
+      showLocalStorageHint();
+      return;
+    }
+
     const response = await fetch(API.entries);
+    if (response.status === 404) {
+      apiAvailable = false;
+      cachedEntries = readLocalEntries();
+      paintHistory();
+      showLocalStorageHint();
+      return;
+    }
     if (!response.ok) {
       throw new Error(await readError(response));
     }
+    apiAvailable = true;
     cachedEntries = await response.json();
     paintHistory();
   }
 
   async function deleteEntry(id) {
+    if (apiAvailable === false) {
+      const entries = readLocalEntries().filter((entry) => entry.id !== id);
+      localStorage.setItem(LOCAL_ENTRIES_KEY, JSON.stringify(entries));
+      showToast("Entry deleted.");
+      await loadHistory();
+      return;
+    }
+
     const response = await fetch(API.entry(id), { method: "DELETE" });
     if (!response.ok && response.status !== 204) {
       showToast(await readError(response), "error");
@@ -258,20 +353,32 @@
 
     try {
       const energyLevel = Number(energyInput.value);
-      const response = await fetch(API.log, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mood: selectedMood,
-          note: noteInput.value.trim(),
-        }),
-      });
+      let payload;
+      if (apiAvailable === false) {
+        payload = saveLocalEntry(selectedMood, noteInput.value.trim());
+      } else {
+        const response = await fetch(API.log, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mood: selectedMood,
+            note: noteInput.value.trim(),
+          }),
+        });
 
-      if (!response.ok) {
-        throw new Error(await readError(response));
+        if (response.status === 404) {
+          apiAvailable = false;
+          payload = saveLocalEntry(selectedMood, noteInput.value.trim());
+          showLocalStorageHint();
+        } else {
+          if (!response.ok) {
+            throw new Error(await readError(response));
+          }
+          apiAvailable = true;
+          payload = await response.json();
+        }
       }
 
-      const payload = await response.json();
       renderInsight({ ...payload, energyLevel });
       showToast("Insight saved to your journal.");
       noteInput.value = "";
